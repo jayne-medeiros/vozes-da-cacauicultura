@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vozes da Cacauicultura</title>
+
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet & Icons -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. HERO -->
+    <header class="hero-section" id="inicio">
+        <div class="hero-bg" style="background-image: url('capa.jpg');"></div>
+        <div class="hero-gradient"></div>
+        
+        <div class="hero-content">
+            <div class="brand-tag">
+                <i class="fa-solid fa-seedling"></i> Vozes da Cacauicultura
+            </div>
+            <h1>Do plantio à barra,<br>cada fruto tem uma história.</h1>
+            
+            <button onclick="document.getElementById('mapa-secao').scrollIntoView({behavior: 'smooth'})" class="btn-explore">
+                Explorar o Mapa
+            </button>
+        </div>
+    </header>
+
+    <!-- 2. FAIXA DE DADOS -->
+    <section class="stats-bar">
+        <div class="stat-item">
+            <span class="num" id="stat-historias">0</span>
+            <span class="label">Histórias</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+            <span class="num" id="stat-regioes">0</span>
+            <span class="label">Regiões</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+            <span class="num">100%</span>
+            <span class="label">Nacional</span>
+        </div>
+    </section>
+
+    <!-- 3. MAPA -->
+    <section id="mapa-secao" class="map-wrapper">
+        <div class="map-header">
+            <h2>Mapa das Origens</h2>
+            <p>Toque nos pontos para conhecer quem produz.</p>
+        </div>
+        
+        <div class="map-frame">
+            <div id="map"></div>
+            
+            <!-- Botão Flutuante de Cadastro -->
+            <button class="fab-add" onclick="abrirModalPublico()">
+                <i class="fa-solid fa-plus"></i>
+                <span class="fab-text">Cadastrar</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- 4. SOBRE -->
+    <section id="sobre" class="about-section">
+        <div class="about-card">
+            <div class="about-img">
+                <img src="sobre.jpg" alt="Cacau" onerror="this.style.display='none'">
+            </div>
+            <div class="about-content">
+                <span class="micro-title">NOSSA MISSÃO</span>
+                <h2>Conexão Real</h2>
+                <p>A sociedade enxerga o cacau apenas como chocolate. Nossa missão é dar visibilidade aos produtores, fortalecendo a identidade da cadeia produtiva e promovendo a educação agroecológica.</p>
+                
+                <div class="social-icons">
+                    <a href="https://instagram.com" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="mailto:contato@vozes.com"><i class="fa-solid fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="spacer-bottom"></div>
+
+    <!-- 5. BARRA DE NAVEGAÇÃO -->
+    <nav class="app-bar">
+        <a href="#inicio" class="nav-tab">
+            <i class="fa-solid fa-house"></i>
+            <span>Início</span>
+        </a>
+        <a href="#mapa-secao" class="nav-tab active">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Mapa</span>
+        </a>
+        <a href="#sobre" class="nav-tab">
+            <i class="fa-solid fa-leaf"></i>
+            <span>Sobre</span>
+        </a>
+    </nav>
+
+    <!-- --- MODAIS --- -->
+
+    <!-- Modal Público (Cadastro) -->
+    <div id="modal-publico" class="modal-overlay">
+        <div class="modal-sheet">
+            <div class="sheet-header">
+                <h3>Envie sua História</h3>
+                <button class="close-btn" onclick="fecharModalPublico()">&times;</button>
+            </div>
+
+            <div class="sheet-body scrollable">
+
+                <label>Nome / Propriedade</label>
+                <input type="text" id="pub-nome" class="input-modern">
+
+                <label>Nome da Fazenda</label>
+                <input type="text" id="pub-fazenda" class="input-modern">
+
+                <div class="grid-2">
+                    <input type="text" id="pub-local" placeholder="Cidade/UF" class="input-modern">
+                    <input type="text" id="pub-regiao" placeholder="Região" class="input-modern">
+                </div>
+
+                <div class="geo-wrapper">
+                    <button onclick="getGeolocation('pub')" class="btn-geo-modern">
+                        <i class="fa-solid fa-location-crosshairs"></i> Pegar Localização
+                    </button>
+                    <small id="pub-geo-status"></small>
+                </div>
+
+                <div class="grid-2 coords-visible">
+                    <input type="text" id="pub-lat" placeholder="Latitude (ex: -12.345678)" class="input-modern">
+                    <input type="text" id="pub-lng" placeholder="Longitude (ex: -45.987654)" class="input-modern">
+                </div>
+
+                <label>Contatos (Opcional)</label>
+                <div class="grid-2">
+                    <input type="text" id="pub-instagram" placeholder="@instagram" class="input-modern">
+                    <input type="text" id="pub-whatsapp" placeholder="WhatsApp" class="input-modern">
+                </div>
+                <input type="text" id="pub-email" placeholder="E-mail" class="input-modern">
+
+                <label>Foto (Múltiplas)</label>
+                <input type="file" id="pub-arquivo" class="input-file" accept="image/*" multiple>
+
+                <label>Sua História</label>
+                <textarea id="pub-historia" rows="6" class="input-modern"></textarea>
+
+                <button onclick="enviarCadastroPublico()" class="btn-primary-full">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Perfil DO PRODUTOR -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-card profile-card">
+            <button class="close-float" onclick="fecharModal()">&times;</button>
+
+            <!-- CARROSSEL DE FOTOS -->
+            <div class="carousel-container">
+    <div class="carousel-photo-wrapper">
+        <img id="m-foto" src="" alt="Foto do produtor">
+    </div>
+
+    <div class="carousel-arrows"></div>
+    <div class="carousel-indicators"></div>
+</div>
+
+
+            <div class="profile-content">
+                <button onclick="zoomToProducer()" class="location-pill" id="btn-local">
+                    <i class="fa-solid fa-map-pin"></i> <span id="m-local">Local</span>
+                </button>
+
+                <div class="story-text">
+                    <p id="m-historia">Carregando história...</p>
+                </div>
+
+                <div class="modal-info-col" id="area-contatos"></div>
+
+                <a id="m-video-btn" href="#" target="_blank" class="btn-video-outline" style="display:none;">
+                    <i class="fa-solid fa-play"></i> Ver Vídeo
+                </a>
+            </div>
+
+            <button class="scroll-hint hidden" id="btn-scroll-story">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    <script>
+    // SENSOR LUMIÔ - Contabiliza acesso
+    // Mude o nome abaixo para o nome EXATO da tecnologia deste site
+    const nomeDestaTecnologia = "Vozes do Cacau"; 
+
+    fetch(`https://hlumio.com/tracker.php?tech=${encodeURIComponent(nomeDestaTecnologia)}`)
+        .then(response => console.log("Acesso contabilizado no Hub."))
+        .catch(error => console.error("Erro na telemetria."));
+</script>
+</body>
+</html>

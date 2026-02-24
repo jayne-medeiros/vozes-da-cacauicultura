@@ -1,0 +1,16 @@
+[
+  {
+    "id": "exemplo-1",
+    "nome": "Produtor Exemplo",
+    "fazenda": "Fazenda Modelo",
+    "local": "Cidade/UF",
+    "regiao": "Região X",
+    "lat": -14.235,
+    "lng": -51.925,
+    "instagram": "@exemplo",
+    "whatsapp": "00000000000",
+    "fotos": [],
+    "historia": "Esta é uma história de exemplo para demonstração da plataforma.",
+    "status": "aprovado"
+  }
+]

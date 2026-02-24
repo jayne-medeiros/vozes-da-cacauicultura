@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Vozes da Cacauicultura</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1B4332;
+            --secondary: #40916C;
+            --accent: #D4AF37;
+            --bg-body: #F4F6F8;
+            --white: #FFFFFF;
+            --text-dark: #2D2420;
+            --text-light: #637381;
+            --danger: #DC3545;
+            --success: #28A745;
+            --info: #17A2B8;
+            --radius: 12px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
+        
+        /* --- 1. TELA DE LOGIN --- */
+        .login-wrapper {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(27, 67, 50, 0.9), rgba(45, 36, 32, 0.9)), url('capa.jpg');
+            background-size: cover; background-position: center;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999;
+        }
+
+        .login-card {
+            background: var(--white);
+            padding: 50px;
+            width: 100%; max-width: 450px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .login-icon {
+            font-size: 3rem; color: var(--primary); margin-bottom: 20px;
+        }
+
+        .login-card h2 { margin-bottom: 10px; color: var(--primary); }
+        .login-card p { color: var(--text-light); margin-bottom: 30px; }
+
+        .input-login {
+            width: 100%; padding: 15px; border: 2px solid #eee;
+            border-radius: 10px; font-size: 1rem; margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .input-login:focus { border-color: var(--primary); }
+
+        .btn-login {
+            width: 100%; padding: 15px; background: var(--primary);
+            color: white; border: none; border-radius: 10px;
+            font-weight: 700; font-size: 1rem; cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-login:hover { background: #143d24; transform: translateY(-2px); }
+
+        /* --- 2. DASHBOARD (PAINEL) --- */
+        .dashboard-wrapper {
+            display: none; /* Oculto até logar */
+            max-width: 1400px; margin: 0 auto; padding: 30px;
+        }
+
+        /* Header */
+        .admin-header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--white); padding: 20px 30px;
+            border-radius: var(--radius); box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .brand-admin { display: flex; align-items: center; gap: 15px; font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+
+        .btn-link { text-decoration: none; color: var(--text-light); font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; }
+        .btn-link:hover { color: var(--primary); }
+
+        .btn-logout {
+            background: #FEE2E2; color: #991B1B; padding: 10px 20px;
+            border-radius: 30px; border: none; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; transition: 0.2s;
+        }
+        .btn-logout:hover { background: #FECACA; }
+
+        /* Cards de Estatísticas */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-info h4 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 0;
+            line-height: 1;
+        }
+
+        .stat-info p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin: 5px 0 0 0;
+            font-weight: 600;
+        }
+
+        /* Grid Principal */
+        .main-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 30px;
+        }
+
+        /* Colunas */
+        .admin-col {
+            background: var(--white); border-radius: var(--radius);
+            box-shadow: var(--shadow); display: flex; flex-direction: column;
+            height: 80vh; /* Altura fixa para scroll interno */
+        }
+
+        .col-header {
+            padding: 20px 25px; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .col-header h3 { font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        
+        .badge {
+            background: var(--text-dark); color: white; padding: 4px 10px;
+            border-radius: 20px; font-size: 0.75rem; font-weight: 700;
+        }
+        .badge.warning { background: var(--accent); color: var(--primary); }
+        .badge.success { background: var(--primary); }
+
+        /* Lista de Cards */
+        .col-body {
+            padding: 20px; overflow-y: auto; flex: 1;
+            background-color: #FAFAFA;
+        }
+
+        /* Card do Produtor */
+        .prod-card {
+            background: var(--white); border: 1px solid #eee;
+            border-radius: 10px; padding: 15px; margin-bottom: 15px;
+            display: flex; gap: 15px; transition: 0.2s;
+            position: relative;
+        }
+        .prod-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-color: #ddd; }
+
+        .prod-img {
+            width: 70px; height: 70px; border-radius: 8px;
+            object-fit: cover; background: #eee; flex-shrink: 0;
+        }
+
+        .prod-info { flex: 1; }
+        .prod-info h4 { margin-bottom: 4px; font-size: 1rem; color: var(--text-dark); }
+        .prod-info p { font-size: 0.85rem; color: var(--text-light); margin-bottom: 2px; display: flex; align-items: center; gap: 5px; }
+        .prod-info small { color: #999; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Ações do Card */
+        .prod-actions {
+            display: flex; flex-direction: column; gap: 8px; justify-content: center;
+        }
+
+        .action-btn {
+            width: 35px; height: 35px; border-radius: 50%; border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: white; transition: 0.2s; font-size: 0.9rem;
+        }
+        .btn-check { background: var(--success); }
+        .btn-check:hover { background: #218838; }
+        
+        .btn-edit { background: var(--info); }
+        .btn-edit:hover { background: #138496; }
+        
+        .btn-trash { background: var(--danger); }
+        .btn-trash:hover { background: #C82333; }
+
+        /* Botão Adicionar Novo */
+        .col-footer {
+            padding: 15px; border-top: 1px solid #eee;
+            background: var(--white); border-radius: 0 0 var(--radius) var(--radius);
+        }
+        .btn-add-manual {
+            width: 100%; padding: 12px; background: var(--text-dark);
+            color: var(--accent); border: none; border-radius: 8px;
+            font-weight: 700; cursor: pointer; display: flex; justify-content: center; gap: 10px;
+        }
+        .btn-add-manual:hover { background: black; }
+
+        /* --- 3. MODAIS --- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px); z-index: 10000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--white); width: 100%; max-width: 600px;
+            border-radius: 16px; max-height: 90vh; display: flex; flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 20px 30px; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h3 { color: var(--primary); margin: 0; }
+        .btn-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+
+        .modal-body { padding: 30px; overflow-y: auto; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-dark); margin-bottom: 5px; }
+        .form-input {
+            width: 100%; padding: 12px; border: 1px solid #ddd;
+            border-radius: 8px; font-family: 'Lato', sans-serif; font-size: 0.95rem;
+            background: #FAFAFA;
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); background: white; }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .btn-geo {
+            width: 100%; padding: 10px; background: #E8F5E9;
+            color: var(--primary); border: 1px dashed var(--primary);
+            border-radius: 8px; cursor: pointer; font-weight: 600; margin-bottom: 15px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-geo:hover { background: var(--primary); color: white; }
+
+        .btn-submit {
+            width: 100%; padding: 15px; background: var(--primary);
+            color: white; border: none; border-radius: 8px;
+            font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 10px;
+        }
+        .btn-submit:hover { background: #1e4013; }
+
+        .hidden { display: none !important; }
+
+        /* --- ESTILO PARA A LISTA DE ARQUIVOS (PREVIEW) --- */
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            background: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            border: 1px solid #ddd;
+        }
+
+        .file-item span {
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-right: 8px;
+        }
+
+        .btn-remove-file {
+            background: #ffcccc;
+            color: red;
+            border: none;
+            border-radius: 50%;
+            width: 20px; height: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        @media (max-width: 900px) {
+            .stats-cards { grid-template-columns: 1fr; }
+            .main-grid { grid-template-columns: 1fr; }
+            .admin-col { height: auto; max-height: 600px; }
+        }
+
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body class="admin-body">
+
+    <div id="view-login" class="login-wrapper">
+        <div class="login-card">
+            <div class="login-icon"><i class="fa-solid fa-lock"></i></div>
+            <h2>Área Restrita</h2>
+            <p>Gestão da plataforma Vozes da Cacauicultura</p>
+            
+            <input type="password" id="login-pass" class="input-login" placeholder="Digite a senha de admin...">
+            <button onclick="fazerLogin()" class="btn-login">Acessar Painel</button>
+            
+            <a href="index.html" style="display: block; margin-top: 20px; font-size: 0.85rem; color: #888; text-decoration: none;">
+                &larr; Voltar ao site público
+            </a>
+        </div>
+    </div>
+
+    <div id="view-dashboard" class="dashboard-wrapper">
+        
+        <header class="admin-header">
+            <div class="brand-admin">
+                <i class="fa-solid fa-seedling"></i> Painel de Controle
+            </div>
+            <div class="header-actions">
+                <a href="index.html" target="_blank" class="btn-link">
+                    Ver Site <i class="fa-solid fa-external-link-alt"></i>
+                </a>
+                <button onclick="fazerLogout()" class="btn-logout">
+                    <i class="fa-solid fa-power-off"></i> Sair
+                </button>
+            </div>
+        </header>
+
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #D4E9E2;">
+                    <i class="fa-solid fa-book-open" style="color: var(--primary);"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 id="stat-historias">0</h4>
+                    <p>Histórias Ativas</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #FFF4E0;">
+                    <i class="fa-solid fa-city" style="color: var(--accent);"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 id="stat-cidades">0</h4>
+                    <p>Cidades</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #F0E8FF;">
+                    <i class="fa-solid fa-map-location-dot" style="color: #7C3AED;"></i>
+                </div>
+                <div class="stat-info">
+                    <h4 id="stat-regioes">0</h4>
+                    <p>Regiões</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            
+            <div class="admin-col">
+                <div class="col-header">
+                    <h3 style="color: #D4AF37;"><i class="fa-solid fa-clock"></i> Pendentes</h3>
+                    <span class="badge warning" id="count-pendentes">0</span>
+                </div>
+                <div id="lista-pendentes" class="col-body">
+                    <p style="text-align:center; color:#999; margin-top:20px;">Carregando...</p>
+                </div>
+            </div>
+
+            <div class="admin-col">
+                <div class="col-header">
+                    <h3 style="color: #2E5C1A;"><i class="fa-solid fa-map"></i> Ativos no Mapa</h3>
+                    <span class="badge success" id="count-ativos">0</span>
+                </div>
+                <div id="lista-ativos" class="col-body">
+                    <p style="text-align:center; color:#999; margin-top:20px;">Carregando...</p>
+                </div>
+                <div class="col-footer">
+                    <button onclick="abrirModalCadastro()" class="btn-add-manual">
+                        <i class="fa-solid fa-plus-circle"></i> Adicionar Novo Produtor
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="modal-editor" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-title">Editar Produtor</h3>
+                <button onclick="fecharModal()" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-id">
+                <input type="hidden" id="acao-atual" value="salvar"> 
+
+                <div class="form-group">
+                    <label class="form-label">Nome do Produtor / Propriedade</label>
+                    <input type="text" id="edit-nome" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nome da Fazenda</label>
+                    <input type="text" id="edit-fazenda" class="form-input">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Cidade/UF</label>
+                        <input type="text" id="edit-local" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Região</label>
+                        <input type="text" id="edit-regiao" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Localização (GPS)</label>
+                    <button type="button" onclick="getGeolocation()" class="btn-geo">
+                        <i class="fa-solid fa-location-crosshairs"></i> Pegar Coordenadas
+                    </button>
+                    <div class="form-row">
+                        <input type="text" id="edit-lat" class="form-input" placeholder="Latitude">
+                        <input type="text" id="edit-lng" class="form-input" placeholder="Longitude">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Contatos (Links)</label>
+                    <input type="text" id="edit-instagram" class="form-input" placeholder="Instagram (@usuario)" style="margin-bottom: 5px;">
+                    <input type="text" id="edit-whatsapp" class="form-input" placeholder="WhatsApp (DDD+Numero)" style="margin-bottom: 5px;">
+                    <input type="text" id="edit-email" class="form-input" placeholder="E-mail">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Fotos (Você pode adicionar várias)</label>
+                    
+                    <div class="upload-controls">
+                        <label for="edit-arquivo" class="btn-geo" style="cursor: pointer; background: #fff; border: 1px solid #ccc;">
+                            <i class="fa-solid fa-camera"></i> Adicionar Fotos
+                        </label>
+                        <input type="file" id="edit-arquivo" class="hidden" accept="image/*" multiple onchange="adicionarArquivos(this)">
+                    </div>
+
+                    <div id="lista-fotos-preview" class="file-list"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">História</label>
+                    <textarea id="edit-historia" class="form-input" rows="4"></textarea>
+                </div>
+
+                <button onclick="salvarDados()" class="btn-submit">Salvar Dados</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'api.php';
+        let dadosCache = []; 
+        let arquivosParaEnvio = []; // Variável para acumular as fotos
+
+        // --- 0. HELPER DE IMAGEM ---
+        function getThumbUrl(item) {
+            let foto = '';
+            
+            if (Array.isArray(item.fotos) && item.fotos.length > 0) {
+                foto = item.fotos[0];
+            } else if (item.foto) {
+                foto = item.foto;
+            }
+
+            if (!foto) return 'https://via.placeholder.com/70?text=Sem+Img';
+
+            if (foto.startsWith('http') || foto.includes('uploads/')) {
+                return foto;
+            }
+            return 'uploads/' + foto;
+        }
+
+        // --- 1. LÓGICA DE FOTOS (NOVO) ---
+        function adicionarArquivos(input) {
+            const novosArquivos = Array.from(input.files);
+            
+            // Adiciona ao nosso array acumulador
+            novosArquivos.forEach(file => {
+                arquivosParaEnvio.push(file);
+            });
+
+            renderizarPreview();
+            
+            // Limpa o input para permitir selecionar a mesma foto novamente se quiser
+            input.value = ''; 
+        }
+
+        function renderizarPreview() {
+            const container = document.getElementById('lista-fotos-preview');
+            container.innerHTML = ''; 
+
+            arquivosParaEnvio.forEach((file, index) => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.innerHTML = `
+                    <span>${file.name}</span>
+                    <button class="btn-remove-file" onclick="removerArquivo(${index})">&times;</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function removerArquivo(index) {
+            arquivosParaEnvio.splice(index, 1);
+            renderizarPreview();
+        }
+
+        // --- 2. AUTENTICAÇÃO ---
+        function init() {
+            const token = localStorage.getItem('adminToken');
+            if (token) {
+                mostrarDashboard();
+            } else {
+                mostrarLogin();
+            }
+        }
+
+        function mostrarLogin() {
+            document.getElementById('view-login').style.display = 'flex';
+            document.getElementById('view-dashboard').style.display = 'none';
+        }
+
+        function mostrarDashboard() {
+            document.getElementById('view-login').style.display = 'none';
+            document.getElementById('view-dashboard').style.display = 'block';
+            carregarListas();
+        }
+
+        async function fazerLogin() {
+            const btn = document.querySelector('.btn-login');
+            const senha = document.getElementById('login-pass').value;
+            
+            btn.innerText = "Verificando...";
+            try {
+                const res = await fetch(API_URL + '?acao=login', {
+                    method: 'POST', body: JSON.stringify({ senha: senha })
+                });
+                const data = await res.json();
+                if (data.status === 'sucesso') {
+                    localStorage.setItem('adminToken', data.token);
+                    mostrarDashboard();
+                } else {
+                    alert("Senha incorreta!");
+                }
+            } catch (e) { alert("Erro ao conectar com servidor."); }
+            btn.innerText = "Acessar Painel";
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem('adminToken');
+            location.reload();
+        }
+
+        // --- 3. LISTAGEM DE DADOS ---
+        async function carregarListas() {
+            const pendentesContainer = document.getElementById('lista-pendentes');
+            const ativosContainer = document.getElementById('lista-ativos');
+            
+            try {
+                const [resP, resA] = await Promise.all([
+                    fetch(API_URL + '?modo=admin'),
+                    fetch(API_URL + '?modo=mapa')
+                ]);
+                
+                const pendentes = await resP.json();
+                const ativos = await resA.json();
+                
+                dadosCache = [...pendentes, ...ativos];
+
+                // Atualiza contadores de listas
+                document.getElementById('count-pendentes').innerText = pendentes.length;
+                document.getElementById('count-ativos').innerText = ativos.length;
+
+                // Atualiza estatísticas gerais
+                atualizarEstatisticas(ativos);
+
+                renderizar(pendentes, pendentesContainer, 'pendente');
+                renderizar(ativos, ativosContainer, 'ativo');
+
+            } catch (e) {
+                console.error(e);
+                alert("Erro ao carregar listas.");
+            }
+        }
+
+        function atualizarEstatisticas(ativos) {
+            // Histórias Ativas (total de produtores no mapa)
+            document.getElementById('stat-historias').innerText = ativos.length;
+
+            // Cidades únicas
+            const cidadesUnicas = new Set();
+            ativos.forEach(p => {
+                if (p.local) {
+                    // Remove espaços extras e normaliza
+                    const cidade = p.local.trim();
+                    if (cidade) cidadesUnicas.add(cidade);
+                }
+            });
+            document.getElementById('stat-cidades').innerText = cidadesUnicas.size;
+
+            // Regiões únicas
+            const regioesUnicas = new Set();
+            ativos.forEach(p => {
+                if (p.regiao) {
+                    const regiao = p.regiao.trim();
+                    if (regiao) regioesUnicas.add(regiao);
+                }
+            });
+            document.getElementById('stat-regioes').innerText = regioesUnicas.size;
+        }
+
+        function renderizar(lista, container, tipo) {
+            if (lista.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">Nenhum registro.</p>';
+                return;
+            }
+
+            let html = '';
+            lista.forEach(p => {
+                const thumb = getThumbUrl(p);
+
+                let botoes = '';
+                if (tipo === 'pendente') {
+                    botoes += `
+                        <button onclick="acaoItem('aprovar', '${p.id}')" class="action-btn btn-check" title="Aprovar"><i class="fa-solid fa-check"></i></button>
+                        <button onclick="abrirEditor('${p.id}')" class="action-btn btn-edit" title="Editar"><i class="fa-solid fa-pencil"></i></button>
+                        <button onclick="acaoItem('excluir', '${p.id}')" class="action-btn btn-trash" title="Rejeitar"><i class="fa-solid fa-trash"></i></button>
+                    `;
+                } else {
+                    botoes += `
+                        <button onclick="abrirEditor('${p.id}')" class="action-btn btn-edit" title="Editar"><i class="fa-solid fa-pencil"></i></button>
+                        <button onclick="acaoItem('excluir', '${p.id}')" class="action-btn btn-trash" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                    `;
+                }
+
+                html += `
+                <div class="prod-card">
+                    <img src="${thumb}" class="prod-img">
+                    <div class="prod-info">
+                        <h4>${p.nome}</h4>
+                        <p><i class="fa-solid fa-location-dot"></i> ${p.local}</p>
+                        <small>${p.regiao}</small>
+                    </div>
+                    <div class="prod-actions">${botoes}</div>
+                </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- 4. AÇÕES ---
+        async function acaoItem(acao, id) {
+            if(!confirm(acao === 'aprovar' ? "Aprovar este cadastro?" : "Tem certeza que deseja excluir?")) return;
+
+            const token = localStorage.getItem('adminToken');
+            
+            try {
+                await fetch(API_URL + '?acao=' + acao, {
+                    method: 'POST',
+                    body: JSON.stringify({ token: token, id: id })
+                });
+                carregarListas();
+            } catch (e) { alert("Erro na ação."); }
+        }
+
+        // --- 5. EDIÇÃO E CADASTRO ---
+        const modal = document.getElementById('modal-editor');
+
+        function fecharModal() { modal.classList.remove('active'); }
+        
+        function abrirModalCadastro() {
+            document.getElementById('modal-title').innerText = "Adicionar Novo Produtor";
+            document.getElementById('acao-atual').value = "salvar"; 
+            document.getElementById('edit-id').value = "";
+            
+            // Limpa inputs
+            ['nome','fazenda','local','regiao','lat','lng','instagram','whatsapp','email','historia'].forEach(id => {
+                document.getElementById('edit-'+id).value = "";
+            });
+            document.getElementById('edit-arquivo').value = "";
+
+            // Limpa lista de fotos
+            arquivosParaEnvio = [];
+            renderizarPreview();
+            
+            modal.classList.add('active');
+        }
+
+        function abrirEditor(id) {
+            const p = dadosCache.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('modal-title').innerText = "Editar Produtor";
+            document.getElementById('acao-atual').value = "editar"; 
+            document.getElementById('edit-id').value = p.id;
+
+            // Preenche
+            document.getElementById('edit-nome').value = p.nome || '';
+            document.getElementById('edit-fazenda').value = p.fazenda || ''; 
+            document.getElementById('edit-local').value = p.local || '';
+            document.getElementById('edit-regiao').value = p.regiao || '';
+            document.getElementById('edit-lat').value = p.lat || '';
+            document.getElementById('edit-lng').value = p.lng || '';
+            document.getElementById('edit-instagram').value = p.instagram || '';
+            document.getElementById('edit-whatsapp').value = p.whatsapp || '';
+            document.getElementById('edit-email').value = p.email || '';
+            document.getElementById('edit-historia').value = p.historia || '';
+
+            // Limpa lista de fotos (fotos antigas ficam no servidor, aqui só novas)
+            arquivosParaEnvio = [];
+            renderizarPreview();
+
+            modal.classList.add('active');
+        }
+
+        async function salvarDados() {
+            const btn = document.querySelector('.btn-submit');
+            btn.innerText = "Salvando...";
+            
+            const acao = document.getElementById('acao-atual').value; 
+            const token = localStorage.getItem('adminToken');
+            
+            const formData = new FormData();
+            formData.append('token', token);
+            if(acao === 'editar') formData.append('id', document.getElementById('edit-id').value);
+
+            // Campos Texto
+            ['nome','fazenda','local','regiao','lat','lng','instagram','whatsapp','email','historia'].forEach(id => {
+                const val = document.getElementById('edit-'+id).value;
+                formData.append(id, val);
+            });
+
+            // Arquivos (Loop na nossa lista acumulada)
+            if (arquivosParaEnvio.length > 0) {
+                arquivosParaEnvio.forEach(file => {
+                    formData.append('foto_arquivo[]', file);
+                });
+            }
+
+            try {
+                const res = await fetch(API_URL + '?acao=' + acao, { method: 'POST', body: formData });
+                const resp = await res.json();
+                
+                if(resp.status === 'sucesso') {
+                    alert(acao === 'salvar' ? "Cadastrado com sucesso!" : "Editado com sucesso!");
+                    fecharModal();
+                    carregarListas();
+                } else {
+                    alert("Erro: " + resp.mensagem);
+                }
+            } catch (e) { alert("Erro ao salvar."); console.error(e); }
+            
+            btn.innerText = "Salvar Dados";
+        }
+
+        // Geolocalização no Painel
+        function getGeolocation() {
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    document.getElementById('edit-lat').value = pos.coords.latitude.toFixed(6);
+                    document.getElementById('edit-lng').value = pos.coords.longitude.toFixed(6);
+                    alert("Localização capturada!");
+                });
+            } else { alert("Geolocalização não suportada."); }
+        }
+
+        // Inicia
+        init();
+
+    </script>
+</body>
+</html>

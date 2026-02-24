@@ -1,0 +1,12 @@
+# Configurações sensíveis
+config.php
+
+# Dados reais dos produtores
+produtores.json
+
+# Pasta de uploads (fotos reais)
+uploads/
+
+# Outros
+.DS_Store
+*.log
